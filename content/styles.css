@@ -1,0 +1,86 @@
+/* Wrapper - prevent expansion, add minimal right spacing to match native buttons */
+.xi-not-interested-wrapper {
+  display: flex !important;
+  align-items: center !important;
+  flex-grow: 0 !important;
+  flex-shrink: 0 !important;
+  margin-right: 0px !important;
+}
+
+/* Button container - match X's action button dimensions */
+.xi-not-interested-button[data-xi-button] {
+  position: relative !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  background: transparent !important;
+  color: rgb(113, 118, 123) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  cursor: pointer !important;
+  transition: color 0.15s ease !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Icon wrapper creates the hover circle */
+.xi-not-interested-button__icon-wrapper {
+  width: 34.75px !important;
+  height: 34.75px !important;
+  border-radius: 9999px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background-color 0.15s ease !important;
+}
+
+/* Icon sizing to match X's native icons */
+.xi-not-interested-button__icon {
+  width: 18.75px !important;
+  height: 18.75px !important;
+}
+
+/* Screen reader only label */
+.xi-not-interested-button__label {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+
+/* Hover state - muted red color + circle highlight */
+.xi-not-interested-button[data-xi-button]:hover:not(:disabled),
+.xi-not-interested-button[data-xi-button]:focus-visible {
+  color: rgb(220, 80, 80) !important;
+  outline: none !important;
+}
+
+.xi-not-interested-button[data-xi-button]:hover:not(:disabled) .xi-not-interested-button__icon-wrapper,
+.xi-not-interested-button[data-xi-button]:focus-visible:not(:disabled) .xi-not-interested-button__icon-wrapper {
+  background-color: rgba(220, 80, 80, 0.1) !important;
+}
+
+/* Active/pressed state */
+.xi-not-interested-button[data-xi-button]:active:not(:disabled) .xi-not-interested-button__icon-wrapper {
+  background-color: rgba(220, 80, 80, 0.2) !important;
+}
+
+/* Disabled state */
+.xi-not-interested-button[data-xi-button]:disabled {
+  opacity: 0.35 !important;
+  cursor: not-allowed !important;
+  color: rgb(136, 153, 166) !important;
+}
+
+/* Error state */
+.xi-not-interested-button--error {
+  color: rgb(244, 33, 46) !important;
+}
+
