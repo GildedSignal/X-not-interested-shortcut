@@ -5,6 +5,53 @@
   const WRAPPER_CLASS = 'xi-not-interested-wrapper';
   const BUTTON_LABEL = 'Not interested';
   const MENU_TEXT_PATTERNS = buildMenuPatterns();
+  const TAB_FOR_YOU_PATTERNS = buildTabPatterns([
+    'for you',
+    'foryou',
+    'para ti',
+    'para voce',
+    'para você',
+    'pour vous',
+    'fur dich',
+    'für dich',
+    'per te',
+    'voor jou',
+    'dla ciebie',
+    'pro vas',
+    'pro vás',
+    'pre vas',
+    'pre vás',
+    'dla vas',
+    'dla vás',
+    'senin icin',
+    'senin için',
+    'untuk anda',
+    'untukmu',
+    'danh cho ban',
+    'dành cho bạn'
+  ]);
+  const TAB_FOLLOWING_PATTERNS = buildTabPatterns([
+    'following',
+    'seguindo',
+    'siguiendo',
+    'suivis',
+    'abonnements',
+    'abonnes',
+    'abonnés',
+    'folgend',
+    'abonnierte',
+    'abonniert',
+    'volgend',
+    'obserwuje',
+    'obserwujesz',
+    'sledovani',
+    'sledovanie',
+    'seguiti',
+    'takip edilenler',
+    'takip ettiklerin'
+  ]);
+  const HOME_PATHS = new Set(['', '/', '/home']);
+
   const MENU_TIMEOUT_MS = 1500;
   const MENU_POLL_INTERVAL_MS = 40;
   const RETRY_LIMIT = 6;
@@ -139,6 +186,7 @@
     if (!(article instanceof HTMLElement)) return;
     if (article.querySelector(`.${BUTTON_CLASS}`)) return;
     if (isPostView()) return;
+    if (!isNotInterestedContext(article)) return;
 
     const actionRow = findActionRow(article);
     if (!actionRow) {
@@ -417,6 +465,63 @@
     const testId = normalize(item.getAttribute('data-testid'));
     if (!testId) return false;
     return testId.includes('notinterested') || testId.includes('not_interested');
+  }
+
+  function isNotInterestedContext(article) {
+    if (!isHomeTimeline()) return false;
+    if (isFollowingQuery()) return false;
+
+    const selectedTab = getSelectedTabLabel();
+    if (selectedTab) {
+      if (matchesAny(selectedTab, TAB_FOLLOWING_PATTERNS)) return false;
+      if (matchesAny(selectedTab, TAB_FOR_YOU_PATTERNS)) return true;
+    }
+
+    const timelineLabel = getTimelineLabel(article);
+    if (timelineLabel) {
+      if (matchesAny(timelineLabel, TAB_FOLLOWING_PATTERNS)) return false;
+      if (matchesAny(timelineLabel, TAB_FOR_YOU_PATTERNS)) return true;
+    }
+
+    return false;
+  }
+
+  function isHomeTimeline() {
+    const path = window.location?.pathname || '';
+    return HOME_PATHS.has(path);
+  }
+
+  function isFollowingQuery() {
+    const search = (window.location?.search || '').toLowerCase();
+    return search.includes('following');
+  }
+
+  function getSelectedTabLabel() {
+    const tab = document.querySelector('[role="tab"][aria-selected="true"]');
+    return normalize(tab?.getAttribute('aria-label') || tab?.textContent || '');
+  }
+
+  function getTimelineLabel(article) {
+    const region = article?.closest?.('[role="region"][aria-label]');
+    if (region) {
+      return normalize(region.getAttribute('aria-label'));
+    }
+    const main = document.querySelector('main[aria-label]');
+    return normalize(main?.getAttribute('aria-label') || '');
+  }
+
+  function matchesAny(label, patterns) {
+    if (!label) return false;
+    return patterns.some((pattern) => label.includes(pattern));
+  }
+
+  function buildTabPatterns(list) {
+    const normalized = new Set();
+    list.forEach((text) => {
+      const clean = normalize(text);
+      if (clean) normalized.add(clean);
+    });
+    return Array.from(normalized);
   }
 
   function buildMenuPatterns() {
