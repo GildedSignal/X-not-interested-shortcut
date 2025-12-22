@@ -402,10 +402,10 @@
     svg.classList.add(`${BUTTON_CLASS}__icon`);
 
     for (const d of getIconPaths(actionKey)) {
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('d', d);
-      path.setAttribute('fill', 'currentColor');
-      svg.appendChild(path);
+    path.setAttribute('fill', 'currentColor');
+    svg.appendChild(path);
     }
     return svg;
   }
@@ -414,12 +414,11 @@
     switch (actionKey) {
       case ACTION_TYPES.MUTE:
         return [
-          'M14.5 5.5c0-.82-.93-1.28-1.6-.79L9.5 7H7c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h2.5l3.4 2.29c.67.49 1.6.03 1.6-.79V5.5z',
-          'M18.28 8.22a.75.75 0 0 0-1.06 1.06l1.22 1.22-1.22 1.22a.75.75 0 1 0 1.06 1.06L19.56 11l1.22 1.22a.75.75 0 1 0 1.06-1.06L20.62 10l1.22-1.22a.75.75 0 0 0-1.06-1.06L19.56 8.94z'
+          'M18 6.59V1.2L8.71 7H5.5C4.12 7 3 8.12 3 9.5v5C3 15.88 4.12 17 5.5 17h2.09l-2.3 2.29 1.42 1.42 15.5-15.5-1.42-1.42L18 6.59zm-8 8V8.55l6-3.75v3.79l-6 6zM5 9.5c0-.28.22-.5.5-.5H8v6H5.5c-.28 0-.5-.22-.5-.5v-5zm6.5 9.24l1.45-1.45L16 19.2V14l2 .02v8.78l-6.5-4.06z'
         ];
       case ACTION_TYPES.BLOCK:
         return [
-          'M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm6 10a5.96 5.96 0 0 1-1.016 3.318L8.682 7.016A6 6 0 0 1 18 12zm-12 0a5.96 5.96 0 0 1 1.016-3.318l8.302 8.302A6 6 0 0 1 6 12z'
+          'M12 3.75c-4.55 0-8.25 3.69-8.25 8.25 0 1.92.66 3.68 1.75 5.08L17.09 5.5C15.68 4.4 13.92 3.75 12 3.75zm6.5 3.17L6.92 18.5c1.4 1.1 3.16 1.75 5.08 1.75 4.56 0 8.25-3.69 8.25-8.25 0-1.92-.65-3.68-1.75-5.08zM1.75 12C1.75 6.34 6.34 1.75 12 1.75S22.25 6.34 22.25 12 17.66 22.25 12 22.25 1.75 17.66 1.75 12z'
         ];
       default:
         return [
@@ -442,7 +441,7 @@
     }
     const snapshot = setBusy(button);
     try {
-      await triggerMenuAction(article, action, button);
+      await triggerMenuAction(article, action);
       showEphemeral(button, 'Done', snapshot, false);
     } catch (error) {
       warn(`Failed to trigger menu selection for ${action.label}`, error);
@@ -501,7 +500,7 @@
     return POST_VIEW_REGEX.test(window.location.pathname || '');
   }
 
-  async function triggerMenuAction(article, action, button) {
+  async function triggerMenuAction(article, action) {
     const overflow = findOverflow(article);
     if (!overflow) {
       throw new Error('Overflow control missing');
@@ -513,23 +512,8 @@
       throw new Error('Menu item not found');
     }
 
-    if (button) {
-      adoptNativeIcon(button, menuItem);
-    }
-
     simulateClick(menuItem);
     setTimeout(closeMenuIfVisible, 40);
-  }
-
-  function adoptNativeIcon(button, menuItem) {
-    if (!button || button.dataset.xiNativeIcon === 'true') return;
-    const iconWrapper = button.querySelector(`.${BUTTON_CLASS}__icon-wrapper`);
-    if (!iconWrapper) return;
-    const nativeSvg = menuItem.querySelector('svg');
-    if (!nativeSvg) return;
-    iconWrapper.innerHTML = '';
-    iconWrapper.appendChild(nativeSvg.cloneNode(true));
-    button.dataset.xiNativeIcon = 'true';
   }
 
   function findOverflow(article) {

@@ -5,8 +5,8 @@
   flex-grow: 0 !important;
   flex-shrink: 0 !important;
   margin-right: 0px !important;
-  margin-left: 10px !important;
-  gap: 2px !important;
+  margin-left: 6px !important;
+  gap: 1px !important;
 }
 
 /* Button container - match X's action button dimensions */
@@ -28,8 +28,8 @@
 
 /* Icon wrapper creates the hover circle */
 .xi-not-interested-button__icon-wrapper {
-  width: 34.75px !important;
-  height: 34.75px !important;
+  width: 32px !important;
+  height: 32px !important;
   border-radius: 9999px !important;
   display: flex !important;
   align-items: center !important;
@@ -39,8 +39,8 @@
 
 /* Icon sizing to match X's native icons */
 .xi-not-interested-button__icon {
-  width: 18.75px !important;
-  height: 18.75px !important;
+  width: 18px !important;
+  height: 18px !important;
 }
 
 /* Screen reader only label */

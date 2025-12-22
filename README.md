@@ -1,4 +1,4 @@
-# X Not Interested Shortcut
+# X Quick Actions (Not Interested / Mute / Block)
 
 Chrome MV3 extension that adds **Not interested**, **Mute**, and **Block** shortcut buttons beside the Like control on every desktop X.com post. Each shortcut opens X’s native overflow menu and selects the matching built-in action, so everything is recorded server-side exactly as if you had used the menu manually.
 
