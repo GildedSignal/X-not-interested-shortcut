@@ -4,7 +4,121 @@
   const BUTTON_CLASS = 'xi-not-interested-button';
   const WRAPPER_CLASS = 'xi-not-interested-wrapper';
   const BUTTON_LABEL = 'Not interested';
-  const MENU_TEXT_PATTERNS = buildMenuPatterns();
+  const ACTION_TYPES = {
+    NOT_INTERESTED: 'not_interested',
+    MUTE: 'mute',
+    BLOCK: 'block'
+  };
+  const NOT_INTERESTED_TRANSLATIONS = {
+    en: ['not interested', 'not interested in this post', 'not interested in this tweet'],
+    es: ['no me interesa', 'no me interesa esta publicacion', 'no me interesa esta publicación'],
+    fr: ['pas interesse', 'pas intéressé', 'pas interesse par cette publication', 'pas intéressé par cette publication'],
+    de: ['nicht interessiert', 'an diesem beitrag nicht interessiert'],
+    it: ['non interessato', 'non sono interessato a questo post'],
+    pt: ['nao interessado', 'não interessado', 'nao me interesso', 'não me interesso', 'isso nao me interessa', 'isso não me interessa'],
+    nl: ['niet geinteresseerd', 'niet geïnteresseerd'],
+    pl: ['nie zainteresowany', 'nie interesuje mnie ten post'],
+    cs: ['neinteresuje', 'nezajima me to', 'nezajímá mě to'],
+    sk: ['nezaujima ma to'],
+    ru: ['неинтересно', 'мне это не интересно'],
+    uk: ['мені це нецікаво', 'нецікаво'],
+    tr: ['ilgilenmiyorum', 'bunu istemiyorum'],
+    ar: ['غير مهتم', 'لست مهتما'],
+    hi: ['dilchaspi nahi hai', 'मुझे रुचि नहीं है'],
+    id: ['tidak tertarik', 'saya tidak tertarik'],
+    ms: ['tidak berminat'],
+    th: ['ไม่สนใจ', 'ฉันไม่สนใจ'],
+    vi: ['khong quan tam', 'không quan tâm'],
+    ja: ['興味がない'],
+    ko: ['관심 없음', '관심없음'],
+    zhHans: ['不感兴趣'],
+    zhHant: ['不感興趣']
+  };
+  const MUTE_TRANSLATIONS = {
+    en: ['mute', 'mute this account', 'mute this user'],
+    es: ['silenciar', 'silenciar a este usuario'],
+    fr: ['masquer', 'masquer ce compte'],
+    de: ['stummschalten', 'diesen account stummschalten'],
+    it: ['silenzia', 'silenzia questo account'],
+    pt: ['silenciar', 'silenciar esta conta'],
+    nl: ['dempen', 'dempen van dit account'],
+    pl: ['wycisz', 'wycisz to konto'],
+    cs: ['ztlumit', 'ztlumit tento ucet', 'ztlumit tento účet'],
+    sk: ['stisit', 'stišit tento účet', 'stíšiť tento účet'],
+    ru: ['включить немой режим', 'заглушить'],
+    uk: ['заглушити'],
+    tr: ['sessize al', 'bu hesabi sessize al', 'bu hesabı sessize al'],
+    ar: ['كتم', 'كتم هذا الحساب'],
+    hi: ['mute karo', 'इस खाता को म्यूट करें'],
+    id: ['bisukan', 'bisukan akun ini', 'bisukan pengguna ini'],
+    ms: ['senyapkan', 'senyapkan akaun ini'],
+    th: ['ปิดเสียง', 'ปิดเสียงบัญชีนี้'],
+    vi: ['tắt tiếng', 'tắt tiếng tài khoản này'],
+    ja: ['ミュート', 'このアカウントをミュート'],
+    ko: ['뮤트', '이 계정을 뮤트'],
+    zhHans: ['静音', '静音此帐户', '静音此賬戶'],
+    zhHant: ['靜音', '靜音此帳戶']
+  };
+  const BLOCK_TRANSLATIONS = {
+    en: ['block', 'block this account', 'block this user'],
+    es: ['bloquear', 'bloquear a este usuario'],
+    fr: ['bloquer', 'bloquer ce compte'],
+    de: ['blockieren', 'diesen account blockieren'],
+    it: ['blocca', 'blocca questo account'],
+    pt: ['bloquear', 'bloquear esta conta'],
+    nl: ['blokkeren', 'blokkeer deze account'],
+    pl: ['zablokuj', 'zablokuj to konto'],
+    cs: ['blokovat', 'blokovat tento ucet', 'blokovat tento účet'],
+    sk: ['blokovať', 'zablokovat tento ucet', 'zablokovať tento účet'],
+    ru: ['заблокировать', 'заблокировать этот аккаунт'],
+    uk: ['заблокувати', 'заблокувати цей акаунт'],
+    tr: ['engelle', 'bu hesabi engelle', 'bu hesabı engelle'],
+    ar: ['حظر', 'حظر هذا الحساب'],
+    hi: ['block karo', 'इस खाता को ब्लॉक करें'],
+    id: ['blokir', 'blokir akun ini'],
+    ms: ['sekat', 'sekat akaun ini'],
+    th: ['บล็อก', 'บล็อกบัญชีนี้'],
+    vi: ['chặn', 'chặn tài khoản này'],
+    ja: ['ブロック', 'このアカウントをブロック'],
+    ko: ['차단', '이 계정을 차단'],
+    zhHans: ['屏蔽', '屏蔽此帐户', '屏蔽此賬戶'],
+    zhHant: ['封鎖', '封鎖此帳戶']
+  };
+  const ACTION_PATTERNS = {
+    [ACTION_TYPES.NOT_INTERESTED]: buildMenuPatterns(NOT_INTERESTED_TRANSLATIONS),
+    [ACTION_TYPES.MUTE]: buildMenuPatterns(MUTE_TRANSLATIONS),
+    [ACTION_TYPES.BLOCK]: buildMenuPatterns(BLOCK_TRANSLATIONS)
+  };
+  const ACTIONS = [
+    {
+      key: ACTION_TYPES.NOT_INTERESTED,
+      label: 'Not interested',
+      patterns: ACTION_PATTERNS[ACTION_TYPES.NOT_INTERESTED],
+      testIdPatterns: ['notinterested', 'not_interested'],
+      icon: () => createIcon(ACTION_TYPES.NOT_INTERESTED),
+      exclusions: []
+    },
+    {
+      key: ACTION_TYPES.MUTE,
+      label: 'Mute',
+      patterns: ACTION_PATTERNS[ACTION_TYPES.MUTE],
+      testIdPatterns: ['mute'],
+      icon: () => createIcon(ACTION_TYPES.MUTE),
+      exclusions: ['unmute', 'conversation', 'conversacion', 'conversacao', 'conversa', 'konversation']
+    },
+    {
+      key: ACTION_TYPES.BLOCK,
+      label: 'Block',
+      patterns: ACTION_PATTERNS[ACTION_TYPES.BLOCK],
+      testIdPatterns: ['block'],
+      icon: () => createIcon(ACTION_TYPES.BLOCK),
+      exclusions: ['unblock', 'un block', 'un_block']
+    }
+  ];
+  const ACTION_MAP = ACTIONS.reduce((map, action) => {
+    map[action.key] = action;
+    return map;
+  }, {});
   const TAB_FOR_YOU_PATTERNS = buildTabPatterns([
     'for you',
     'foryou',
@@ -197,8 +311,9 @@
     const wrapper = document.createElement('div');
     wrapper.className = WRAPPER_CLASS;
     wrapper.dataset.xiColumn = 'true';
-    const button = buildButton(article);
-    wrapper.appendChild(button);
+    for (const action of ACTIONS) {
+      wrapper.appendChild(buildButton(action));
+    }
 
     actionRow.appendChild(wrapper);
     state.retries.delete(article);
@@ -257,44 +372,69 @@
     }, 140 * (attempts + 1));
   }
 
-  function buildButton(article) {
+  function buildButton(action) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = BUTTON_CLASS;
+    button.className = `${BUTTON_CLASS} ${BUTTON_CLASS}--${action.key}`;
     button.dataset.xiButton = 'true';
-    button.setAttribute('aria-label', BUTTON_LABEL);
-    button.title = BUTTON_LABEL;
+    button.dataset.xiAction = action.key;
+    button.dataset.xiLabel = action.label;
+    button.setAttribute('aria-label', action.label);
+    button.title = action.label;
 
     const iconWrapper = document.createElement('span');
     iconWrapper.className = `${BUTTON_CLASS}__icon-wrapper`;
-    iconWrapper.appendChild(createIcon());
+    iconWrapper.appendChild(action.icon());
     button.appendChild(iconWrapper);
 
     const label = document.createElement('span');
     label.className = `${BUTTON_CLASS}__label`;
-    label.textContent = BUTTON_LABEL;
+    label.textContent = action.label;
     button.appendChild(label);
 
     return button;
   }
 
-  function createIcon() {
+  function createIcon(actionKey) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('aria-hidden', 'true');
     svg.classList.add(`${BUTTON_CLASS}__icon`);
 
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute(
-      'd',
-      'M9.5 7c.828 0 1.5 1.119 1.5 2.5S10.328 12 9.5 12 8 10.881 8 9.5 8.672 7 9.5 7zm5 0c.828 0 1.5 1.119 1.5 2.5s-.672 2.5-1.5 2.5S13 10.881 13 9.5 13.672 7 14.5 7zM12 22.25C6.348 22.25 1.75 17.652 1.75 12S6.348 1.75 12 1.75 22.25 6.348 22.25 12 17.652 22.25 12 22.25zm0-18.5c-4.549 0-8.25 3.701-8.25 8.25s3.701 8.25 8.25 8.25 8.25-3.701 8.25-8.25S16.549 3.75 12 3.75zM8.947 17.322l-1.896-.638C7.101 16.534 8.322 13 12 13s4.898 3.533 4.949 3.684l-1.897.633c-.031-.09-.828-2.316-3.051-2.316s-3.021 2.227-3.053 2.322z'
-    );
-    path.setAttribute('fill', 'currentColor');
-    svg.appendChild(path);
+    for (const d of getIconPaths(actionKey)) {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'currentColor');
+      svg.appendChild(path);
+    }
     return svg;
   }
 
+  function getIconPaths(actionKey) {
+    switch (actionKey) {
+      case ACTION_TYPES.MUTE:
+        return [
+          'M14.5 5.5c0-.82-.93-1.28-1.6-.79L9.5 7H7c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h2.5l3.4 2.29c.67.49 1.6.03 1.6-.79V5.5z',
+          'M18.28 8.22a.75.75 0 0 0-1.06 1.06l1.22 1.22-1.22 1.22a.75.75 0 1 0 1.06 1.06L19.56 11l1.22 1.22a.75.75 0 1 0 1.06-1.06L20.62 10l1.22-1.22a.75.75 0 0 0-1.06-1.06L19.56 8.94z'
+        ];
+      case ACTION_TYPES.BLOCK:
+        return [
+          'M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm6 10a5.96 5.96 0 0 1-1.016 3.318L8.682 7.016A6 6 0 0 1 18 12zm-12 0a5.96 5.96 0 0 1 1.016-3.318l8.302 8.302A6 6 0 0 1 6 12z'
+        ];
+      default:
+        return [
+          'M9.5 7c.828 0 1.5 1.119 1.5 2.5S10.328 12 9.5 12 8 10.881 8 9.5 8.672 7 9.5 7zm5 0c.828 0 1.5 1.119 1.5 2.5s-.672 2.5-1.5 2.5S13 10.881 13 9.5 13.672 7 14.5 7zM12 22.25C6.348 22.25 1.75 17.652 1.75 12S6.348 1.75 12 1.75 22.25 6.348 22.25 12 17.652 22.25 12 22.25zm0-18.5c-4.549 0-8.25 3.701-8.25 8.25s3.701 8.25 8.25 8.25 8.25-3.701 8.25-8.25S16.549 3.75 12 3.75zM8.947 17.322l-1.896-.638C7.101 16.534 8.322 13 12 13s4.898 3.533 4.949 3.684l-1.897.633c-.031-.09-.828-2.316-3.051-2.316s-3.021 2.227-3.053 2.322z'
+        ];
+    }
+  }
+
   async function handleClick(button) {
+    const actionKey = button.dataset.xiAction || ACTION_TYPES.NOT_INTERESTED;
+    const action = ACTION_MAP[actionKey];
+    if (!action) {
+      warn('Unknown action for button click');
+      return;
+    }
     const article = button.closest?.(TWEET_SELECTOR);
     if (!article) {
       warn('Button click without containing article');
@@ -302,18 +442,19 @@
     }
     const snapshot = setBusy(button);
     try {
-      await triggerNotInterested(article);
+      await triggerMenuAction(article, action);
       showEphemeral(button, 'Done', snapshot, false);
     } catch (error) {
-      warn('Failed to trigger menu selection', error);
+      warn(`Failed to trigger menu selection for ${action.label}`, error);
       showEphemeral(button, 'Retry?', snapshot, true);
     }
   }
 
   function setBusy(button) {
     const labelEl = button.querySelector(`.${BUTTON_CLASS}__label`);
+    const fallbackLabel = button.dataset.xiLabel || BUTTON_LABEL;
     const snapshot = {
-      label: labelEl?.textContent || BUTTON_LABEL,
+      label: labelEl?.textContent || fallbackLabel,
       minWidth: button.style.minWidth
     };
     button.style.minWidth = `${button.offsetWidth}px`;
@@ -338,19 +479,21 @@
   }
 
   function restoreButton(button, snapshot) {
-    setButtonLabel(button, snapshot?.label || BUTTON_LABEL);
+    const fallbackLabel = button.dataset.xiLabel || BUTTON_LABEL;
+    setButtonLabel(button, snapshot?.label || fallbackLabel);
     button.style.minWidth = snapshot?.minWidth || '';
     button.disabled = false;
     button.classList.remove(`${BUTTON_CLASS}--error`);
   }
 
   function setButtonLabel(button, text) {
-    button.setAttribute('aria-label', text);
+    const nextLabel = text || button.dataset.xiLabel || BUTTON_LABEL;
+    button.setAttribute('aria-label', nextLabel);
     const labelEl = button.querySelector(`.${BUTTON_CLASS}__label`);
     if (labelEl) {
-      labelEl.textContent = text;
+      labelEl.textContent = nextLabel;
     } else {
-      button.textContent = text;
+      button.textContent = nextLabel;
     }
   }
 
@@ -358,14 +501,14 @@
     return POST_VIEW_REGEX.test(window.location.pathname || '');
   }
 
-  async function triggerNotInterested(article) {
+  async function triggerMenuAction(article, action) {
     const overflow = findOverflow(article);
     if (!overflow) {
       throw new Error('Overflow control missing');
     }
 
     simulateClick(overflow);
-    const menuItem = await waitForMenuItem();
+    const menuItem = await waitForMenuItem(action);
     if (!menuItem) {
       throw new Error('Menu item not found');
     }
@@ -409,7 +552,7 @@
     );
   }
 
-  function waitForMenuItem() {
+  function waitForMenuItem(action = ACTION_MAP[ACTION_TYPES.NOT_INTERESTED]) {
     return new Promise((resolve) => {
       let settled = false;
       const finish = (candidate) => {
@@ -421,7 +564,7 @@
       };
 
       const check = () => {
-        const candidate = findMenuItem();
+        const candidate = findMenuItem(action);
         if (candidate) finish(candidate);
       };
 
@@ -433,14 +576,14 @@
     });
   }
 
-  function findMenuItem() {
+  function findMenuItem(action = ACTION_MAP[ACTION_TYPES.NOT_INTERESTED]) {
     const items = document.querySelectorAll(
       '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]'
     );
     for (const item of items) {
       const label = normalize(getCandidateLabel(item));
       if (!label) continue;
-      if (matchesMenuLabel(label) || matchesMenuTestId(item)) {
+      if (matchesMenuLabel(label, action) || matchesMenuTestId(item, action)) {
         return item;
       }
     }
@@ -457,14 +600,21 @@
     );
   }
 
-  function matchesMenuLabel(label) {
-    return MENU_TEXT_PATTERNS.some((pattern) => label.includes(pattern));
+  function matchesMenuLabel(label, action = ACTION_MAP[ACTION_TYPES.NOT_INTERESTED]) {
+    if (!label) return false;
+    if (action.exclusions?.some((pattern) => label.includes(pattern))) {
+      return false;
+    }
+    return (action.patterns || []).some((pattern) => label.includes(pattern));
   }
 
-  function matchesMenuTestId(item) {
+  function matchesMenuTestId(item, action = ACTION_MAP[ACTION_TYPES.NOT_INTERESTED]) {
     const testId = normalize(item.getAttribute('data-testid'));
     if (!testId) return false;
-    return testId.includes('notinterested') || testId.includes('not_interested');
+    if (action.exclusions?.some((pattern) => testId.includes(pattern))) {
+      return false;
+    }
+    return (action.testIdPatterns || []).some((pattern) => testId.includes(pattern));
   }
 
   function isNotInterestedContext(article) {
@@ -524,33 +674,7 @@
     return Array.from(normalized);
   }
 
-  function buildMenuPatterns() {
-    const translations = {
-      en: ['not interested', 'not interested in this post', 'not interested in this tweet'],
-      es: ['no me interesa', 'no me interesa esta publicacion', 'no me interesa esta publicación'],
-      fr: ['pas interesse', 'pas intéressé', "pas interesse par cette publication", "pas intéressé par cette publication"],
-      de: ['nicht interessiert', 'an diesem beitrag nicht interessiert'],
-      it: ['non interessato', 'non sono interessato a questo post'],
-      pt: ['nao interessado', 'não interessado', 'nao me interesso', 'não me interesso', 'isso nao me interessa', 'isso não me interessa'],
-      nl: ['niet geinteresseerd', 'niet geïnteresseerd'],
-      pl: ['nie zainteresowany', 'nie interesuje mnie ten post'],
-      cs: ['neinteresuje', 'nezajima me to', 'nezajímá mě to'],
-      sk: ['nezaujima ma to'],
-      ru: ['неинтересно', 'мне это не интересно'],
-      uk: ['мені це нецікаво', 'нецікаво'],
-      tr: ['ilgilenmiyorum', 'bunu istemiyorum'],
-      ar: ['غير مهتم', 'لست مهتما'],
-      hi: ['dilchaspi nahi hai', 'मुझे रुचि नहीं है'],
-      id: ['tidak tertarik', 'saya tidak tertarik'],
-      ms: ['tidak berminat'],
-      th: ['ไม่สนใจ', 'ฉันไม่สนใจ'],
-      vi: ['khong quan tam', 'không quan tâm'],
-      ja: ['興味がない'],
-      ko: ['관심 없음', '관심없음'],
-      zhHans: ['不感兴趣'],
-      zhHant: ['不感興趣']
-    };
-
+  function buildMenuPatterns(translations = NOT_INTERESTED_TRANSLATIONS) {
     const normalized = new Set();
     Object.values(translations).forEach((phrases) => {
       phrases.forEach((phrase) => {
