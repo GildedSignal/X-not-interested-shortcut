@@ -95,24 +95,24 @@
       label: 'Not interested',
       patterns: ACTION_PATTERNS[ACTION_TYPES.NOT_INTERESTED],
       testIdPatterns: ['notinterested', 'not_interested'],
-      icon: () => createIcon(ACTION_TYPES.NOT_INTERESTED),
-      exclusions: []
+      exclusions: [],
+      iconNode: null
     },
     {
       key: ACTION_TYPES.MUTE,
       label: 'Mute',
       patterns: ACTION_PATTERNS[ACTION_TYPES.MUTE],
       testIdPatterns: ['mute'],
-      icon: () => createIcon(ACTION_TYPES.MUTE),
-      exclusions: ['unmute', 'conversation', 'conversacion', 'conversacao', 'conversa', 'konversation']
+      exclusions: ['unmute', 'conversation', 'conversacion', 'conversacao', 'conversa', 'konversation'],
+      iconNode: null
     },
     {
       key: ACTION_TYPES.BLOCK,
       label: 'Block',
       patterns: ACTION_PATTERNS[ACTION_TYPES.BLOCK],
       testIdPatterns: ['block'],
-      icon: () => createIcon(ACTION_TYPES.BLOCK),
-      exclusions: ['unblock', 'un block', 'un_block']
+      exclusions: ['unblock', 'un block', 'un_block'],
+      iconNode: null
     }
   ];
   const ACTION_MAP = ACTIONS.reduce((map, action) => {
@@ -208,7 +208,8 @@
     observer: null,
     retries: new WeakMap(),
     pendingNodes: new Set(),
-    flushScheduled: false
+    flushScheduled: false,
+    buttonsByAction: new Map()
   };
 
   const log = (...args) => console.log(LOGGER_PREFIX, ...args);
@@ -384,7 +385,6 @@
 
     const iconWrapper = document.createElement('span');
     iconWrapper.className = `${BUTTON_CLASS}__icon-wrapper`;
-    iconWrapper.appendChild(action.icon());
     button.appendChild(iconWrapper);
 
     const label = document.createElement('span');
@@ -392,40 +392,32 @@
     label.textContent = action.label;
     button.appendChild(label);
 
+    registerActionButton(action.key, button);
+    renderActionIcon(button, action);
+
     return button;
   }
 
-  function createIcon(actionKey) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.classList.add(`${BUTTON_CLASS}__icon`);
-
-    for (const d of getIconPaths(actionKey)) {
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', d);
-      path.setAttribute('fill', 'currentColor');
-      svg.appendChild(path);
+  function registerActionButton(actionKey, button) {
+    if (!state.buttonsByAction.has(actionKey)) {
+      state.buttonsByAction.set(actionKey, new Set());
     }
-    return svg;
+    state.buttonsByAction.get(actionKey).add(button);
   }
 
-  function getIconPaths(actionKey) {
-    switch (actionKey) {
-      case ACTION_TYPES.MUTE:
-        return [
-          'M14.5 5.5c0-.82-.93-1.28-1.6-.79L9.5 7H7c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h2.5l3.4 2.29c.67.49 1.6.03 1.6-.79V5.5z',
-          'M18.28 8.22a.75.75 0 0 0-1.06 1.06l1.22 1.22-1.22 1.22a.75.75 0 1 0 1.06 1.06L19.56 11l1.22 1.22a.75.75 0 1 0 1.06-1.06L20.62 10l1.22-1.22a.75.75 0 0 0-1.06-1.06L19.56 8.94z'
-        ];
-      case ACTION_TYPES.BLOCK:
-        return [
-          'M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm6 10a5.96 5.96 0 0 1-1.016 3.318L8.682 7.016A6 6 0 0 1 18 12zm-12 0a5.96 5.96 0 0 1 1.016-3.318l8.302 8.302A6 6 0 0 1 6 12z'
-        ];
-      default:
-        return [
-          'M9.5 7c.828 0 1.5 1.119 1.5 2.5S10.328 12 9.5 12 8 10.881 8 9.5 8.672 7 9.5 7zm5 0c.828 0 1.5 1.119 1.5 2.5s-.672 2.5-1.5 2.5S13 10.881 13 9.5 13.672 7 14.5 7zM12 22.25C6.348 22.25 1.75 17.652 1.75 12S6.348 1.75 12 1.75 22.25 6.348 22.25 12 17.652 22.25 12 22.25zm0-18.5c-4.549 0-8.25 3.701-8.25 8.25s3.701 8.25 8.25 8.25 8.25-3.701 8.25-8.25S16.549 3.75 12 3.75zM8.947 17.322l-1.896-.638C7.101 16.534 8.322 13 12 13s4.898 3.533 4.949 3.684l-1.897.633c-.031-.09-.828-2.316-3.051-2.316s-3.021 2.227-3.053 2.322z'
-        ];
+  function renderActionIcon(button, action) {
+    const iconWrapper = button.querySelector(`.${BUTTON_CLASS}__icon-wrapper`);
+    if (!iconWrapper) return;
+    iconWrapper.textContent = '';
+    const icon = cloneActionIcon(action);
+    if (icon) {
+      iconWrapper.appendChild(icon);
     }
+  }
+
+  function cloneActionIcon(action) {
+    if (!action?.iconNode) return null;
+    return action.iconNode.cloneNode(true);
   }
 
   async function handleClick(button) {
@@ -560,6 +552,9 @@
         settled = true;
         observer.disconnect();
         clearTimeout(timeout);
+        if (candidate) {
+          ensureActionIconFromMenu(candidate, action);
+        }
         resolve(candidate);
       };
 
@@ -584,6 +579,7 @@
       const label = normalize(getCandidateLabel(item));
       if (!label) continue;
       if (matchesMenuLabel(label, action) || matchesMenuTestId(item, action)) {
+        ensureActionIconFromMenu(item, action);
         return item;
       }
     }
@@ -615,6 +611,22 @@
       return false;
     }
     return (action.testIdPatterns || []).some((pattern) => testId.includes(pattern));
+  }
+
+  function ensureActionIconFromMenu(menuItem, action) {
+    if (action.iconNode) return;
+    const icon = menuItem.querySelector('svg');
+    if (!icon) return;
+    action.iconNode = icon.cloneNode(true);
+    refreshActionButtons(action);
+  }
+
+  function refreshActionButtons(action) {
+    const buttons = state.buttonsByAction.get(action.key);
+    if (!buttons) return;
+    for (const button of buttons) {
+      renderActionIcon(button, action);
+    }
   }
 
   function isNotInterestedContext(article) {
