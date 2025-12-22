@@ -95,24 +95,24 @@
       label: 'Not interested',
       patterns: ACTION_PATTERNS[ACTION_TYPES.NOT_INTERESTED],
       testIdPatterns: ['notinterested', 'not_interested'],
-      exclusions: [],
-      iconNode: null
+      icon: () => createIcon(ACTION_TYPES.NOT_INTERESTED),
+      exclusions: []
     },
     {
       key: ACTION_TYPES.MUTE,
       label: 'Mute',
       patterns: ACTION_PATTERNS[ACTION_TYPES.MUTE],
       testIdPatterns: ['mute'],
-      exclusions: ['unmute', 'conversation', 'conversacion', 'conversacao', 'conversa', 'konversation'],
-      iconNode: null
+      icon: () => createIcon(ACTION_TYPES.MUTE),
+      exclusions: ['unmute', 'conversation', 'conversacion', 'conversacao', 'conversa', 'konversation']
     },
     {
       key: ACTION_TYPES.BLOCK,
       label: 'Block',
       patterns: ACTION_PATTERNS[ACTION_TYPES.BLOCK],
       testIdPatterns: ['block'],
-      exclusions: ['unblock', 'un block', 'un_block'],
-      iconNode: null
+      icon: () => createIcon(ACTION_TYPES.BLOCK),
+      exclusions: ['unblock', 'un block', 'un_block']
     }
   ];
   const ACTION_MAP = ACTIONS.reduce((map, action) => {
@@ -208,8 +208,7 @@
     observer: null,
     retries: new WeakMap(),
     pendingNodes: new Set(),
-    flushScheduled: false,
-    buttonsByAction: new Map()
+    flushScheduled: false
   };
 
   const log = (...args) => console.log(LOGGER_PREFIX, ...args);
@@ -385,6 +384,7 @@
 
     const iconWrapper = document.createElement('span');
     iconWrapper.className = `${BUTTON_CLASS}__icon-wrapper`;
+    iconWrapper.appendChild(action.icon());
     button.appendChild(iconWrapper);
 
     const label = document.createElement('span');
@@ -392,41 +392,16 @@
     label.textContent = action.label;
     button.appendChild(label);
 
-    registerActionButton(action.key, button);
-    renderActionIcon(button, action);
-
     return button;
   }
 
-  function registerActionButton(actionKey, button) {
-    if (!state.buttonsByAction.has(actionKey)) {
-      state.buttonsByAction.set(actionKey, new Set());
-    }
-    state.buttonsByAction.get(actionKey).add(button);
-  }
-
-  function renderActionIcon(button, action) {
-    const iconWrapper = button.querySelector(`.${BUTTON_CLASS}__icon-wrapper`);
-    if (!iconWrapper) return;
-    iconWrapper.textContent = '';
-    const icon = cloneActionIcon(action) || createDefaultIcon(action.key);
-    if (icon) {
-      iconWrapper.appendChild(icon);
-    }
-  }
-
-  function cloneActionIcon(action) {
-    if (!action?.iconNode) return null;
-    return action.iconNode.cloneNode(true);
-  }
-
-  function createDefaultIcon(actionKey) {
+  function createIcon(actionKey) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('aria-hidden', 'true');
     svg.classList.add(`${BUTTON_CLASS}__icon`);
 
-    for (const d of getDefaultIconPaths(actionKey)) {
+    for (const d of getIconPaths(actionKey)) {
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('d', d);
       path.setAttribute('fill', 'currentColor');
@@ -435,7 +410,7 @@
     return svg;
   }
 
-  function getDefaultIconPaths(actionKey) {
+  function getIconPaths(actionKey) {
     switch (actionKey) {
       case ACTION_TYPES.MUTE:
         return [
@@ -467,7 +442,7 @@
     }
     const snapshot = setBusy(button);
     try {
-      await triggerMenuAction(article, action);
+      await triggerMenuAction(article, action, button);
       showEphemeral(button, 'Done', snapshot, false);
     } catch (error) {
       warn(`Failed to trigger menu selection for ${action.label}`, error);
@@ -526,7 +501,7 @@
     return POST_VIEW_REGEX.test(window.location.pathname || '');
   }
 
-  async function triggerMenuAction(article, action) {
+  async function triggerMenuAction(article, action, button) {
     const overflow = findOverflow(article);
     if (!overflow) {
       throw new Error('Overflow control missing');
@@ -538,8 +513,23 @@
       throw new Error('Menu item not found');
     }
 
+    if (button) {
+      adoptNativeIcon(button, menuItem);
+    }
+
     simulateClick(menuItem);
     setTimeout(closeMenuIfVisible, 40);
+  }
+
+  function adoptNativeIcon(button, menuItem) {
+    if (!button || button.dataset.xiNativeIcon === 'true') return;
+    const iconWrapper = button.querySelector(`.${BUTTON_CLASS}__icon-wrapper`);
+    if (!iconWrapper) return;
+    const nativeSvg = menuItem.querySelector('svg');
+    if (!nativeSvg) return;
+    iconWrapper.innerHTML = '';
+    iconWrapper.appendChild(nativeSvg.cloneNode(true));
+    button.dataset.xiNativeIcon = 'true';
   }
 
   function findOverflow(article) {
@@ -585,9 +575,6 @@
         settled = true;
         observer.disconnect();
         clearTimeout(timeout);
-        if (candidate) {
-          ensureActionIconFromMenu(candidate, action);
-        }
         resolve(candidate);
       };
 
@@ -612,7 +599,6 @@
       const label = normalize(getCandidateLabel(item));
       if (!label) continue;
       if (matchesMenuLabel(label, action) || matchesMenuTestId(item, action)) {
-        ensureActionIconFromMenu(item, action);
         return item;
       }
     }
@@ -644,22 +630,6 @@
       return false;
     }
     return (action.testIdPatterns || []).some((pattern) => testId.includes(pattern));
-  }
-
-  function ensureActionIconFromMenu(menuItem, action) {
-    if (action.iconNode) return;
-    const icon = menuItem.querySelector('svg');
-    if (!icon) return;
-    action.iconNode = icon.cloneNode(true);
-    refreshActionButtons(action);
-  }
-
-  function refreshActionButtons(action) {
-    const buttons = state.buttonsByAction.get(action.key);
-    if (!buttons) return;
-    for (const button of buttons) {
-      renderActionIcon(button, action);
-    }
   }
 
   function isNotInterestedContext(article) {
