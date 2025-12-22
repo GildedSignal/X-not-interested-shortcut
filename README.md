@@ -1,14 +1,14 @@
 # X Not Interested Shortcut
 
-Chrome MV3 extension that adds a dedicated **Not interested** button beside the Like control on every desktop X.com post. Clicking the button opens X’s native overflow menu and selects the built-in *Not interested* action so the preference is recorded on the server exactly as if you had used the menu manually.
+Chrome MV3 extension that adds **Not interested**, **Mute**, and **Block** shortcut buttons beside the Like control on every desktop X.com post. Each shortcut opens X’s native overflow menu and selects the matching built-in action, so everything is recorded server-side exactly as if you had used the menu manually.
 
 ## Features
-- One-click “Not interested” button injected next to the Like action on every timeline card (feed view only).
-- Uses X’s own overflow menu; no unofficial APIs, background scripts, or network calls.
+- One-click **Not interested**, **Mute**, and **Block** buttons injected next to the Like action on every “For you” timeline card (feed view only).
+- Uses X’s own overflow menu for all three actions; no unofficial APIs, background scripts, or network calls.
 - Handles infinite scroll with a `MutationObserver` and retries if action rows are slow to render.
-- Inline feedback states: busy (`...`), success (`Done`), or retry prompt (`Retry?`).
+- Inline feedback states per button: busy (`...`), success (`Done`), or retry prompt (`Retry?`).
 - Skips opened post pages (status permalinks) where X hides the timeline action row.
-- Matches menu text in many languages (English, ES, FR, DE, IT, PT, NL, PL, CS, SK, RU, UK, TR, AR, HI, ID, MS, TH, VI, JA, KO, ZH-Hans, ZH-Hant).
+- Matches menu text/test-ids in many languages for all three actions (English, ES, FR, DE, IT, PT, NL, PL, CS, SK, RU, UK, TR, AR, HI, ID, MS, TH, VI, JA, KO, ZH-Hans, ZH-Hant).
 - Permissions: only the content script host matches in `manifest.json`; no extra permissions, no background/service worker.
 
 ## Privacy & Disclaimer
