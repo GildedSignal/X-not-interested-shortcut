@@ -409,7 +409,7 @@
     const iconWrapper = button.querySelector(`.${BUTTON_CLASS}__icon-wrapper`);
     if (!iconWrapper) return;
     iconWrapper.textContent = '';
-    const icon = cloneActionIcon(action);
+    const icon = cloneActionIcon(action) || createDefaultIcon(action.key);
     if (icon) {
       iconWrapper.appendChild(icon);
     }
@@ -418,6 +418,39 @@
   function cloneActionIcon(action) {
     if (!action?.iconNode) return null;
     return action.iconNode.cloneNode(true);
+  }
+
+  function createDefaultIcon(actionKey) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add(`${BUTTON_CLASS}__icon`);
+
+    for (const d of getDefaultIconPaths(actionKey)) {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'currentColor');
+      svg.appendChild(path);
+    }
+    return svg;
+  }
+
+  function getDefaultIconPaths(actionKey) {
+    switch (actionKey) {
+      case ACTION_TYPES.MUTE:
+        return [
+          'M14.5 5.5c0-.82-.93-1.28-1.6-.79L9.5 7H7c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h2.5l3.4 2.29c.67.49 1.6.03 1.6-.79V5.5z',
+          'M18.28 8.22a.75.75 0 0 0-1.06 1.06l1.22 1.22-1.22 1.22a.75.75 0 1 0 1.06 1.06L19.56 11l1.22 1.22a.75.75 0 1 0 1.06-1.06L20.62 10l1.22-1.22a.75.75 0 0 0-1.06-1.06L19.56 8.94z'
+        ];
+      case ACTION_TYPES.BLOCK:
+        return [
+          'M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm6 10a5.96 5.96 0 0 1-1.016 3.318L8.682 7.016A6 6 0 0 1 18 12zm-12 0a5.96 5.96 0 0 1 1.016-3.318l8.302 8.302A6 6 0 0 1 6 12z'
+        ];
+      default:
+        return [
+          'M9.5 7c.828 0 1.5 1.119 1.5 2.5S10.328 12 9.5 12 8 10.881 8 9.5 8.672 7 9.5 7zm5 0c.828 0 1.5 1.119 1.5 2.5s-.672 2.5-1.5 2.5S13 10.881 13 9.5 13.672 7 14.5 7zM12 22.25C6.348 22.25 1.75 17.652 1.75 12S6.348 1.75 12 1.75 22.25 6.348 22.25 12 17.652 22.25 12 22.25zm0-18.5c-4.549 0-8.25 3.701-8.25 8.25s3.701 8.25 8.25 8.25 8.25-3.701 8.25-8.25S16.549 3.75 12 3.75zM8.947 17.322l-1.896-.638C7.101 16.534 8.322 13 12 13s4.898 3.533 4.949 3.684l-1.897.633c-.031-.09-.828-2.316-3.051-2.316s-3.021 2.227-3.053 2.322z'
+        ];
+    }
   }
 
   async function handleClick(button) {
